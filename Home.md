@@ -3,6 +3,8 @@
 Grant permission to create service account keys
 ```sh
 gcloud projects add-iam-policy-binding {project} --member user:{user} --role roles/iam.serviceAccountKeyAdmin
+
+gcloud projects add-iam-policy-binding {project} --member serviceAccount:{user} --role roles/editor
 ```
 
 ### Initialize terraform.
