@@ -12,6 +12,63 @@ gcloud projects add-iam-policy-binding {project} --member serviceAccount:{user} 
 terraform init
 ```
 
+### Reference variables from other modules
+
+Declare resource, which in this case is a google cloud subnetwork in `module/amodule/vpc.tf`
+```terraform
+resource "google_compute_subnetwork" "my-vpc-internal" {
+  name   = "${var.var_vpc_internal-name}"
+  region = "${var.var_vpc_internal-region}"
+  ip_cidr_range = "${var.var_vpc_internal-ip_range}"
+  network = "${google_compute_network.my-vpc.self_link}"
+  private_ip_google_access = "${var.var_vpc_internal-private_google_access}"
+}
+```
+
+Export the subnetwork as an output of the module `module/amodule/output.tf`
+```terraform
+output "my-vpc-internal" {
+  value = google_compute_subnetwork.my-vpc-internal.self_link
+}
+```
+
+Declare the variable in the `main.tf` under the dependent module
+```terraform
+module "bmodule" {
+  source  = "./modules/internal"
+
+  my-vpc-internal = "${module.vpc.my-vpc-internal}"
+}
+```
+
+Declare the assigned variable also in the dependent module's `module/bmodule/variables.tf` file
+```terraform
+variable my-vpc-internal = {}
+```
+
+To reference the variable in `module/bmodule/compute.tf` file
+```terraform
+resource "google_compute_instance" "appserver" {
+  name = "primary-application-server"
+  zone = "europe-west2-a"
+  machine_type = "f1-micro"
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-9"
+    }
+  }
+
+  network_interface {
+    subnetwork = "${var.my-vpc-internal}"                            
+  }
+
+  service_account {
+    scopes = ["cloud-platform"]
+  }
+}
+``` 
+
 #### Error
 
 Error: storage.NewClient() failed: dialing: google: could not find default credentials. See https://developers.google.com/accounts/docs/application-default-credentials for more information.
