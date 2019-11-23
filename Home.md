@@ -1,5 +1,19 @@
 # Terraform Dojo
 
+## Running Terraform on GCP
+
+Initialize Terraform
+```bash
+docker run -v $(pwd):/app -w /app hashicorp/terraform:0.12.0 init
+```
+
+Apply Terraform
+```bash
+docker run -v $(pwd):/app -w /app hashicorp/terraform:0.12.0 apply --auto-approve
+```
+
+### Setup service accounts
+
 Grant permission to create service account keys
 ```sh
 gcloud projects add-iam-policy-binding {project} --member user:{user} --role roles/iam.serviceAccountKeyAdmin
